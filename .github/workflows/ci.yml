@@ -1,0 +1,22 @@
+name: ci
+
+on: [push, pull_request]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install (CPU-only torch, then the package from source)
+        run: |
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install ".[test]"
+      - name: Import
+        run: python -c "import foasalsa; print(foasalsa.__version__)"
+      - name: Tests
+        run: pytest -q
+      - name: Examples
+        run: python -m foasalsa.examples out
